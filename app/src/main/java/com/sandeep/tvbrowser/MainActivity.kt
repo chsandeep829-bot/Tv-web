@@ -72,8 +72,49 @@ class MainActivity : Activity() {
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
         buildUi()
-        createWebView()
-        showHome()
+        try {
+            createWebView()
+            showHome()
+        } catch (error: Exception) {
+            android.util.Log.e("SandeepTVBrowser", "Browser startup failed", error)
+            showStartupError(error)
+        } catch (error: LinkageError) {
+            android.util.Log.e("SandeepTVBrowser", "Browser component unavailable", error)
+            showStartupError(error)
+        }
+    }
+
+    private fun showStartupError(error: Throwable) {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(28), dp(20), dp(28), dp(20))
+            setBackgroundColor(0xFF202124.toInt())
+            addView(label("Sandeep TV Browser could not start its web engine.", 22f, Color.WHITE))
+            addView(label(
+                "This TV may not have a working Android System WebView provider. Update or enable Android System WebView (or Chrome) in TV system apps, then restart this app.",
+                16f, 0xFFBDC1C6.toInt()
+            ))
+            addView(label("Technical detail: ${error.javaClass.simpleName}: ${error.message ?: "No details"}", 12f, 0xFF9AA0A6.toInt()))
+            val retry = Button(this@MainActivity).apply {
+                text = "RETRY"
+                setOnClickListener {
+                    try {
+                        createWebView()
+                        showHome()
+                    } catch (failure: Exception) {
+                        android.util.Log.e("SandeepTVBrowser", "Retry failed", failure)
+                        showStartupError(failure)
+                    } catch (failure: LinkageError) {
+                        android.util.Log.e("SandeepTVBrowser", "Retry failed", failure)
+                        showStartupError(failure)
+                    }
+                }
+            }
+            addView(retry)
+        }
+        content.removeAllViews()
+        content.addView(panel, LinearLayout.LayoutParams(-1, -1))
     }
 
     private fun buildUi() {
