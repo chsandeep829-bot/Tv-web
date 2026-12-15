@@ -28,3 +28,8 @@ GitHub Actions builds a debug APK on pushes to `main` and manual runs. A version
 
 ## Compatibility
 Android TV / Google TV on Android 6.0 (API 23) or newer, with Android System WebView or a compatible provider.
+
+
+## Native Kotlin build
+
+The Android TV app is implemented in Kotlin (`MainActivity.kt`) and built with Android Gradle Plugin 8.7.3, Kotlin 2.0.21, and Java 17. GitHub Actions installs the Android 35 SDK packages and uploads a debug APK artifact after a successful build.
