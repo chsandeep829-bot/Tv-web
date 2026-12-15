@@ -121,6 +121,7 @@ class MainActivity : Activity() {
         addButton(actions, "HOME", { showHome() }, 68)
         addButton(actions, "BOOKMARKS", { showBookmarks() }, 104)
         addButton(actions, "PHONE TYPE", { showPhoneRemote() }, 108)
+        addButton(actions, "OPEN CHROME", { openChrome() }, 112)
         addButton(actions, "PRIVATE DNS", { showDnsOptions() }, 108)
 
         content = LinearLayout(this).apply { background = rounded(0xFF303134.toInt(), 14) }
@@ -415,6 +416,23 @@ class MainActivity : Activity() {
             list.addView(item)
         }
         showView(ScrollView(this).apply { addView(list) })
+    }
+
+    private fun openChrome() {
+        val target = web.url?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+            ?: "https://www.google.com"
+        val chromeIntent = Intent(Intent.ACTION_VIEW, Uri.parse(target)).apply {
+            setPackage("com.android.chrome")
+        }
+        try {
+            startActivity(chromeIntent)
+        } catch (_: Exception) {
+            AlertDialog.Builder(this)
+                .setTitle("Google Chrome is not installed")
+                .setMessage("Install Google Chrome on this Android TV to open the real Chrome browser. Sandeep TV Browser will continue to work with its built-in browser meanwhile.")
+                .setPositiveButton("OK", null)
+                .show()
+        }
     }
 
     private fun showDnsOptions() {
